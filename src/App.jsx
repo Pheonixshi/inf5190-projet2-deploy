@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import Header from './components/Header';
 import './App.css';
+import PriceList from "./components/PriceList";
 
 // Composants de remplacement réservés aux autres membres (à remplacer une fois que les membres de l'équipe auront terminé leur code respectif).
 function PriceListPlaceholder() {
   return (
     <aside className="price-section">
-      <h2>Menu (PriceList)</h2>
-      <p style={{ color: '#666', marginTop: '10px' }}>[ En attente du Membre B ]</p>
+        <PriceList />
     </aside>
   );
 }
