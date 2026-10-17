@@ -27,7 +27,15 @@ export default function PizzaForm({ onAddOrder }) {
 
     onAddOrder({
       id: crypto.randomUUID(),
-      date: new Date().toISOString(),
+      date: new Date().toLocaleString("sv-SE", {
+        timeZone: "America/Toronto",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }),
       size,
       meat,
       vegetables: [...vegetables],
