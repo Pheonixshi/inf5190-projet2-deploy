@@ -8,15 +8,11 @@ export const PRIX = [
 
 const styles = {
     section: {
-        backgroundColor: "lightblue",
-        border: "1px solid black",
-        padding: "10px",
-        height: "100%",
-        boxSizing: "border-box",
         textAlign: "center",
+        color: "#222",        // texte foncé, lisible sur le bleu
     },
-    titre: { fontWeight: "bold", marginBottom: "15px" },
-    ligne: { margin: "4px 0" },
+    titre: { fontWeight: "bold", fontSize: "1.2em", marginBottom: "15px" },
+    ligne: { margin: "6px 0", whiteSpace: "nowrap" },  // une ligne par prix
 };
 
 export default function PriceList() {
