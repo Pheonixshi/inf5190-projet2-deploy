@@ -13,7 +13,7 @@ const styles = {
     },
     titre: { fontWeight: "bold", fontSize: "1.2em", marginBottom: "15px" },
     ligne: { margin: "6px 0", whiteSpace: "nowrap" },  // une ligne par prix
-};
+};/
 
 export default function PriceList() {
     return (
