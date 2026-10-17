@@ -66,9 +66,123 @@ body {
 
 /* 3. Conteneur de la zone de sélection des pizzas (en haut à droite) */
 .pizza-section {
-  background-color: #ffebee; /* Rouge pâle */
+  background-color: #ffcdd2; /* Rouge pâle */
   padding: 20px;
   border-bottom: 1px solid #ccc;
+}
+
+.pizza-section h2 {
+  margin-bottom: 12px;
+}
+
+.pizza-form {
+  border: 2px solid #333;
+  padding: 18px 12px;
+}
+
+.pizza-form fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+.pizza-form legend {
+  font-size: 1.15rem;
+  font-weight: bold;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+
+.toppings-group {
+  padding: 0 0 28px;
+}
+
+.toppings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.topping-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1.1rem;
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: #a52a2a;
+}
+
+.size-group legend {
+  margin-bottom: 16px;
+}
+
+.size-options {
+  border: 1px solid #333;
+}
+
+.size-option {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  min-height: 58px;
+  font-size: 1.1rem;
+}
+
+.size-option + .size-option {
+  border-top: 1px solid #333;
+}
+
+.size-radio-cell {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid #333;
+}
+
+.size-radio-cell input {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #222;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.size-radio-cell input:checked {
+  background: #222;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.size-label {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+}
+
+.order-button {
+  display: block;
+  margin: 20px auto 0;
+  padding: 10px 22px;
+  border: 2px solid #c40024;
+  border-radius: 5px;
+  background: #ff1744;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.order-button:hover {
+  background: #e60033;
 }
 
 /* 4. Zone de liste de commandes (en bas à droite) */
@@ -76,4 +190,51 @@ body {
   background-color: #e8f5e9; /* Vert pâle */
   padding: 20px;
   flex: 1;
+}
+
+.orders-list {
+  list-style: none;
+  margin-top: 12px;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #c8d6c9;
+}
+
+.empty-orders {
+  margin-top: 12px;
+}
+
+.delete-order-button {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .main-content {
+    flex-direction: column;
+  }
+
+  .price-section {
+    width: 100%;
+  }
+
+  .order-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .toppings-grid {
+    gap: 12px;
+  }
+
+  .size-option {
+    grid-template-columns: 72px 1fr;
+  }
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Header from './components/Header';
+import PizzaForm from './components/PizzaForm';
 import './App.css';
 import PriceList from "./components/PriceList";
 
@@ -12,16 +13,7 @@ function PriceListPlaceholder() {
   );
 }
 
-function PizzaFormPlaceholder({ onAddOrder }) {
-  return (
-    <section className="pizza-section">
-      <h2>Section Pizza</h2>
-      <p style={{ color: '#666', marginTop: '10px' }}>[ En attente du Membre C ]</p>
-    </section>
-  );
-}
-
-function OrdersListPlaceholder({ orders, onDeleteOrder }) {
+function OrdersListPlaceholder() {
   return (
     <section className="orders-section">
       <h2>Commandes</h2>
@@ -32,16 +24,11 @@ function OrdersListPlaceholder({ orders, onDeleteOrder }) {
 
 export default function App() {
   // État de la commande globale (State Hoisting : élevé au niveau du composant parent le plus élevé pour la gestion)
-  const [orders, setOrders] = useState([]);
+  const [, setOrders] = useState([]);
 
   // Ajouter une fonction de traitement des commandes (à déclencher par un membre)
   const handleAddOrder = (newOrder) => {
-    setOrders([newOrder, ...orders]);
-  };
-
-  // Fonction de traitement de suppression de commande (déclenchée par un membre)
-  const handleDeleteOrder = (idToDelete) => {
-    setOrders(orders.filter((order) => order.id !== idToDelete));
+    setOrders((currentOrders) => [newOrder, ...currentOrders]);
   };
 
   return (
@@ -57,10 +44,10 @@ export default function App() {
         {/* Panneau de droite */}
         <div className="right-panel">
           {/* 3. zone de commande supérieure droite */}
-          <PizzaFormPlaceholder onAddOrder={handleAddOrder} />
+          <PizzaForm onAddOrder={handleAddOrder} />
 
           {/* 4. zone de liste de commandes inférieure droite */}
-          <OrdersListPlaceholder orders={orders} onDeleteOrder={handleDeleteOrder} />
+          <OrdersListPlaceholder />
         </div>
       </div>
     </div>
