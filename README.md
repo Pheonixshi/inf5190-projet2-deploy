@@ -1,117 +1,59 @@
-# Application de Gestion de Pizzeria - INF5190(Projet 1)
+# Application de Gestion de Pizzeria - INF5190 (Projet 2 - Backend & BD)
 
-Bienvenue dans le dépôt du **Projet 1 : Application de Gestion de Pizzeria**, développé dans le cadre du cours de développement web à l'UQAM. Ce projet est une application web monopage interactive construite avec **React** et **Vite**.
+Bienvenue dans le dépôt de l'**Application de Gestion de Pizzeria** (**Projet 2 : Backend & BD**), développé dans le cadre du cours **INF5190** à l'UQAM à partir du travail réalisé en **Projet 1**. L'application repose sur une architecture **Single Page Application (SPA)** avec un frontend **React + Vite**, un backend **Node.js / Express**, une base de données **PostgreSQL** ainsi qu'un mécanisme d'**authentification et d'autorisation** (sessions + hachage `bcrypt`).
 
 ---
 
 ## Table des matières
 
-- [Application de Gestion de Pizzeria - INF5190(Projet 1)](#application-de-gestion-de-pizzeria---inf5190projet-1)
-  - [Table des matières](#table-des-matières)
-  - [Aperçu du Projet](#aperçu-du-projet)
-  - [Fonctionnalités Principales](#fonctionnalités-principales)
-  - [Architecture \& Composants](#architecture--composants)
-  - [Technologies Utilisées](#technologies-utilisées)
-  - [Installation et Lancement](#installation-et-lancement)
-    - [Prérequis](#prérequis)
-    - [Étapes d'installation](#étapes-dinstallation)
-  - [Règles de Contribution \& Git](#règles-de-contribution--git)
-  - [Membres de l'Équipe](#membres-de-léquipe)
+- [Aperçu du Projet](#aperçu-du-projet)
+- [Fonctionnalités et Architecture](#fonctionnalités-et-architecture)
+- [Architecture de Déploiement](#architecture-de-déploiement)
+- [Installation et Configuration](#installation-et-configuration)
+  - [Prérequis](#prérequis)
+  - [Configuration des variables d'environnement](#configuration-des-variables-denvironnement)
+  - [Initialisation de la base de données PostgreSQL](#initialisation-de-la-base-de-données-postgresql)
+- [Exécution en Local](#exécution-en-local)
+- [Plateforme d'Hébergement et URL Publique](#plateforme-dhébergement-et-url-publique)
+- [Règles de Contribution, Sécurité et Livrables](#règles-de-contribution-sécurité-et-livrables)
 
 ---
 
 ## Aperçu du Projet
 
-L'application permet aux employés de la pizzeria d'afficher le menu avec ses tarifs, d'enregistrer de nouvelles commandes personnalisées (formats, garnitures de viandes et légumes) et de gérer la liste des commandes en cours avec suppression dynamique.
+Cette deuxième étape ajoute au frontend de la pizzeria :
+- Une **API REST** côté serveur pour gérer les garnitures (viandes et légumes), les formats/prix et les commandes.
+- Le **chargement dynamique** des garnitures, formats, tarifs et commandes depuis le serveur via des requêtes HTTP asynchrones (`Fetch` / `Axios`).
+- La **persistance des données** dans **PostgreSQL** (suppression du stockage métier uniquement en mémoire).
+- L'**authentification** via `/api/login` (vérification du mot de passe haché avec `bcrypt` et gestion de session) et l'**autorisation** de la section administration `/api/gestion` (ajout de garniture légume et protection des opérations d'ajout/suppression de garnitures).
 
 ---
 
-## Fonctionnalités Principales
+## Fonctionnalités et Architecture
 
-* **Entête (Header)** : Affichage du titre principal de la pizzeria.
-* **Menu & Grille de Prix (PriceList)** : Consultation rapide des formats de pizzas et des tarifs des garnitures.
-* **Prise de Commande (PizzaForm)** :
-  * Sélection du format (Petite, Moyenne, Grande - Sélection unique).
-  * Choix de la garniture de viande (Sélection unique).
-  * Choix des garnitures de légumes (Sélection multiple).
-  * Ajout de la commande à la liste en temps réel via le bouton **`[ Commander ]`**.
-* **Gestion des Commandes (OrdersList)** :
-  * Affichage dynamique des commandes en ordre antéchronologique (les plus récentes en haut).
-  * Suppression ciblée d'une commande via un bouton **`Supprimer`** dédié grâce à un identifiant unique (`id`).
-
----
-
-## Architecture & Composants
-
-Le projet suit une architecture réactive modulaire axée sur la réutilisabilité et l'élévation de l'état (*State Hoisting*) dans `App.jsx` :
+- **Frontend SPA (React + Vite)** :
+  - `Header.jsx` : entête principale de la pizzeria.
+  - `PriceList.jsx` : affichage du menu et des tarifs chargés dynamiquement.
+  - `PizzaForm.jsx` : sélection des garnitures (viande, légumes) et du format, puis envoi des commandes à l'API.
+  - `OrdersList.jsx` : affichage et gestion des commandes synchronisées avec le serveur.
+- **Backend (Node.js / Express)** :
+  - Point d'entrée `/` servant l'application frontend construite (`dist/`).
+  - Routes API REST sous `/api/...` (garnitures viande/légumes, commandes, formats).
+  - Authentification `/api/login` et espace d'administration protégé `/api/gestion`.
 
 ```text
-src/
-├── components/
-│   ├── Header.jsx        # Entête principale
-│   ├── PriceList.jsx     # Affichage du menu et des prix
-│   ├── PizzaForm.jsx     # Formulaire interactif de commande
-│   └── OrdersList.jsx    # Liste dynamique des commandes et suppression
-├── App.jsx               # Composant parent & gestion de l'état global (orders)
-├── App.css               # Disposition globale (Flexbox/Grid) et thèmes de couleur
-└── main.jsx             # Point d'entrée React / Vite
-```
-
----
-
-## Technologies Utilisées
-
-* **Framework Frontend** : React 18+ (avec Hooks `useState`)
-* **Outil de Build** : Vite
-* **Langage** : JavaScript (ES6+), HTML5, CSS3
-* **Gestion de Version** : Git & GitLab UQAM
-
----
-
-## Installation et Lancement
-
-### Prérequis
-
-* **Node.js**
-* **npm**
-
-### Étapes d'installation
-
-1. **Cloner le dépôt :**
-   ```bash
-   git clone https://gitlab.info.uqam.ca/shi.tengxin/inf5190-projet1.git
-   cd pizzeria-app
-   ```
-
-2. **Installer les dépendances :**
-   ```bash
-   npm install
-   ```
-
-3. **Lancer le serveur de développement :**
-   ```bash
-   npm run dev
-   ```
-
-4. **Accéder à l'application :**
-   Ouvrez votre navigateur à l'adresse indiquée dans le terminal.
-
----
-
-## Règles de Contribution & Git
-
-Pour éviter les conflits de code sur la branche principale :
-
-1. **Ne travaillez pas directement sur `main`.**
-2. Créez une branche de fonctionnalité pour votre composant :
-   ```bash
-   git checkout -b feature/nom-de-votre-composant
-   ```
-3. Effectuez vos commits en suivant les normes de messages explicites (en français de préférence) :
-   ```bash
-   git commit -m "feat(pizza-form): ajout de la validation des garnitures"
-   ```
-4. Poussez votre branche et créez une **Merge Request (MR)** sur GitLab UQAM.
+pizzeria-app/
+├── src/                   # Code source frontend React
+├── dist/                  # Build de production généré par Vite
+├── server/                # Backend Node.js / Express
+│   ├── server.js          # Point d'entrée Express et service de la SPA
+│   ├── package.json
+│   ├── .env.example       # Modèle de variables d'environnement (sans secrets)
+│   └── .gitignore
+├── index.html
+├── package.json
+├── vite.config.js         # Proxy /api en développement local
+└── README.md
 
 ---
 
