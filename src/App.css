@@ -1,6 +1,4 @@
-/* --------------------------------------------------
- * Réinitialisation globale du style et des paramètres de police
- * -------------------------------------------------- */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -19,10 +17,6 @@ body {
   width: 100%;
 }
 
-/* --------------------------------------------------
- * 1. En-tête
- * Exigences : Texte sur une seule ligne, centré, police Arial, taille de police relativement grande, fond gris pâle
- * -------------------------------------------------- */
 .header-section {
   background-color: #e0e0e0; /* Gris pâle */
   text-align: center;
@@ -38,33 +32,26 @@ body {
   color: #333;
 }
 
-/* --------------------------------------------------
- * Mise en page principale
- * Exigences : Liste des prix à gauche, sélection des pizzas et section de commande à droite.
- * -------------------------------------------------- */
 .main-content {
   display: flex;
   flex: 1;
   width: 100%;
 }
 
-/* 2. Conteneur de la zone de liste de prix (côté gauche) */
 .price-section {
-  background-color: #e0f7fa; /* Bleu pâle */
+  background-color: #e0f7fa;
   width: 280px;
   min-width: 240px;
   padding: 20px;
   border-right: 1px solid #ccc;
 }
 
-/* Panneau latéral droit (contenant la zone de pizza et de commande) */
 .right-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-/* 3. Conteneur de la zone de sélection des pizzas (en haut à droite) */
 .pizza-section {
   background-color: #ffcdd2; /* Rouge pâle */
   padding: 20px;
@@ -185,9 +172,19 @@ body {
   background: #e60033;
 }
 
-/* 4. Zone de liste de commandes (en bas à droite) */
+.order-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.order-error {
+  margin: 12px 0 0;
+  color: #900;
+  text-align: center;
+}
+
 .orders-section {
-  background-color: #e8f5e9; /* Vert pâle */
+  background-color: #e8f5e9;
   padding: 20px;
   flex: 1;
 }

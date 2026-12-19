@@ -9,6 +9,8 @@ export default function PizzaForm({ onAddOrder }) {
   const [meat, setMeat] = useState('');
   const [vegetables, setVegetables] = useState([]);
   const [size, setSize] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   // Ajoute ou retire un légume selon son état de sélection.
   function handleVegetableChange(vegetable) {
@@ -19,31 +21,23 @@ export default function PizzaForm({ onAddOrder }) {
     );
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    // La commande est envoyée au parent qui l'ajoute à la liste
-    if (!meat || !size) return;
+    if (!meat || !size || submitting) return;
 
-    onAddOrder({
-      id: crypto.randomUUID(),
-      date: new Date().toLocaleString("sv-SE", {
-        timeZone: "America/Toronto",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }),
-      size,
-      meat,
-      vegetables: [...vegetables],
-    });
-
-    setMeat('');
-    setVegetables([]);
-    setSize('');
+    setSubmitting(true);
+    setError('');
+    try {
+      await onAddOrder({ size, meat, vegetables: [...vegetables] });
+      setMeat('');
+      setVegetables([]);
+      setSize('');
+    } catch (err) {
+      setError(`La commande n'a pas pu être enregistrée : ${err.message}`);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -106,7 +100,10 @@ export default function PizzaForm({ onAddOrder }) {
           </div>
         </fieldset>
 
-        <button className="order-button" type="submit">Commander</button>
+        {error && <p className="order-error" role="alert">{error}</p>}
+        <button className="order-button" type="submit" disabled={submitting}>
+          {submitting ? 'Envoi…' : 'Commander'}
+        </button>
       </form>
     </section>
   );
