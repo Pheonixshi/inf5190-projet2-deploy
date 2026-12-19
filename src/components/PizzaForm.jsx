@@ -1,49 +1,48 @@
-import { useState } from 'react';
-
-const meatToppings = ['Pepperoni', 'Poulet', 'Viande', 'Crevette'];
-const vegetableToppings = ['Oignon', 'Poivron', 'Olives', 'Champignon'];
-const sizes = ['Petite', 'Moyenne', 'Grande'];
+import { useEffect, useState } from 'react'
+import { api } from '../api'
 
 export default function PizzaForm({ onAddOrder }) {
-  // La viande et le format sont des choix uniques, les légumes sont stockés dans un tableau
-  const [meat, setMeat] = useState('');
-  const [vegetables, setVegetables] = useState([]);
-  const [size, setSize] = useState('');
+  const [meatToppings, setMeatToppings] = useState([])
+  const [vegetableToppings, setVegetableToppings] = useState([])
+  const [sizes, setSizes] = useState([])
+  const [meat, setMeat] = useState('')
+  const [vegetables, setVegetables] = useState([])
+  const [size, setSize] = useState('')
+  const [error, setError] = useState('')
 
-  // Ajoute ou retire un légume selon son état de sélection.
+  useEffect(() => {
+    Promise.all([
+      api('/garnitures/viande'),
+      api('/garnitures/legumes'),
+      api('/formats'),
+    ]).then(([meats, vegetablesList, formats]) => {
+      setMeatToppings(meats)
+      setVegetableToppings(vegetablesList)
+      setSizes(formats.filter((item) => item.format).map((item) => item.format))
+    }).catch((err) => setError(`Chargement impossible : ${err.message}`))
+  }, [])
+
   function handleVegetableChange(vegetable) {
-    setVegetables((current) =>
-      current.includes(vegetable)
-        ? current.filter((item) => item !== vegetable)
-        : [...current, vegetable],
-    );
+    setVegetables((current) => current.includes(vegetable)
+      ? current.filter((item) => item !== vegetable)
+      : [...current, vegetable])
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    // La commande est envoyée au parent qui l'ajoute à la liste
-    if (!meat || !size) return;
-
-    onAddOrder({
-      id: crypto.randomUUID(),
-      date: new Date().toLocaleString("sv-SE", {
-        timeZone: "America/Toronto",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }),
-      size,
-      meat,
-      vegetables: [...vegetables],
-    });
-
-    setMeat('');
-    setVegetables([]);
-    setSize('');
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    try {
+      const order = await api('/commandes', {
+        method: 'POST',
+        body: JSON.stringify({ format: size, viande: meat, legumes: vegetables }),
+      })
+      onAddOrder(order)
+      setMeat('')
+      setVegetables([])
+      setSize('')
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   return (
@@ -54,60 +53,39 @@ export default function PizzaForm({ onAddOrder }) {
           <legend>Garniture</legend>
           <div className="toppings-grid">
             <div className="topping-column meat-column">
-              {meatToppings.map((topping) => (
-                <label className="choice" key={topping}>
-                  <input
-                    type="radio"
-                    name="meat"
-                    value={topping}
-                    checked={meat === topping}
-                    onChange={() => setMeat(topping)}
-                    required
-                  />
-                  {topping}
+              {meatToppings.map(({ id, nom }) => (
+                <label className="choice" key={id}>
+                  <input type="radio" name="meat" value={nom} checked={meat === nom} onChange={() => setMeat(nom)} required />
+                  {nom}
                 </label>
               ))}
             </div>
             <div className="topping-column vegetable-column">
-              {vegetableToppings.map((topping) => (
-                <label className="choice" key={topping}>
-                  <input
-                    type="checkbox"
-                    name="vegetables"
-                    value={topping}
-                    checked={vegetables.includes(topping)}
-                    onChange={() => handleVegetableChange(topping)}
-                  />
-                  {topping}
+              {vegetableToppings.map(({ id, nom }) => (
+                <label className="choice" key={id}>
+                  <input type="checkbox" name="vegetables" value={nom} checked={vegetables.includes(nom)} onChange={() => handleVegetableChange(nom)} />
+                  {nom}
                 </label>
               ))}
             </div>
           </div>
         </fieldset>
-
         <fieldset className="size-group">
           <legend>Format</legend>
           <div className="size-options">
             {sizes.map((option) => (
               <label className="size-option" key={option}>
                 <span className="size-radio-cell">
-                  <input
-                    type="radio"
-                    name="size"
-                    value={option}
-                    checked={size === option}
-                    onChange={() => setSize(option)}
-                    required
-                  />
+                  <input type="radio" name="size" value={option} checked={size === option} onChange={() => setSize(option)} required />
                 </span>
                 <span className="size-label">{option}</span>
               </label>
             ))}
           </div>
         </fieldset>
-
+        {error && <p role="alert">{error}</p>}
         <button className="order-button" type="submit">Commander</button>
       </form>
     </section>
-  );
+  )
 }

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Header from './components/Header';
 import PizzaForm from './components/PizzaForm';
 import './App.css';
 import PriceList from './components/PriceList';
 import OrdersList from './components/OrdersList';
+import { api } from './api';
 
 // Composants de remplacement réservés aux autres membres (à remplacer une fois que les membres de l'équipe auront terminé leur code respectif).
 function PriceListPlaceholder() {
@@ -15,18 +16,29 @@ function PriceListPlaceholder() {
 }
 
 export default function App() {
-  // État de la commande globale (State Hoisting : élevé au niveau du composant parent le plus élevé pour la gestion)
+  // L'état des commandes est conservé ici pour alimenter la liste.
   const [orders, setOrders] = useState([]);
+  const [ordersError, setOrdersError] = useState('');
+
+  useEffect(() => {
+    api('/commandes')
+      .then(setOrders)
+      .catch((error) => setOrdersError(`Chargement des commandes impossible : ${error.message}`));
+  }, []);
 
   // Ajouter une fonction de traitement des commandes (à déclencher par un membre)
   const handleAddOrder = (newOrder) => {
     setOrders((currentOrders) => [newOrder, ...currentOrders]);
   };
-const handleDeleteOrder = (idToDelete) => {
-  setOrders((currentOrders) =>
-    currentOrders.filter((order) => order.id !== idToDelete)
-  );
-};
+  const handleDeleteOrder = async (idToDelete) => {
+    try {
+      await api(`/commandes/${idToDelete}`, { method: 'DELETE' });
+      setOrders((currentOrders) => currentOrders.filter((order) => order.id !== idToDelete));
+      setOrdersError('');
+    } catch (error) {
+      setOrdersError(error.message);
+    }
+  };
   return (
     <div className="container">
       {/* 1. Déjà fini*/}
@@ -46,6 +58,7 @@ const handleDeleteOrder = (idToDelete) => {
           <OrdersList 
             orders={orders} 
             onDeleteOrder={handleDeleteOrder} />
+          {ordersError && <p role="alert">{ordersError}</p>}
         </div>
       </div>
     </div>

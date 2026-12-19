@@ -4,10 +4,15 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test:api": "newman run \"../postman/Pizzeria API.postman_collection.json\" --reporters cli,json --reporter-json-export \"../postman/results.json\""
   },
   "dependencies": {
     "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
   }
 }
