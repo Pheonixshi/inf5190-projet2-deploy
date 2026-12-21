@@ -114,4 +114,28 @@ pg_dump --no-owner --no-privileges --exclude-table-data=admins -f server/sql/bac
 * **Zakaria Khelfa** : Composant `PriceList.jsx`
 * **Calin Ciurca** : Composant `PizzaForm.jsx`
 * **Zachary Miron** : Composant `OrdersList.jsx`
- 
+
+## API REST et démonstration locale
+
+Le serveur Express utilise PostgreSQL 17. Le script initialise au premier lancement une instance dédiée stockée dans `server/.postgres-data`, limitée à `127.0.0.1:5433`, puis crée `pizzeria_db` et `server/.env`. Ces fichiers locaux sont ignorés par Git. Le serveur crée les tables et les garnitures initiales au démarrage. Le schéma se trouve aussi dans `server/schema.sql`.
+
+Dans un terminal :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\server\start-local-db.ps1
+cd server
+npm install
+npm run dev
+```
+
+Dans un deuxième terminal, à la racine du projet :
+
+```powershell
+npm run dev
+```
+
+Ouvre `http://localhost:5173`. Le menu, les choix de garnitures et les formats sont chargés de l’API; les commandes sont enregistrées et relues dans PostgreSQL. Les routes sont `GET/POST /api/garnitures/viande`, `GET/POST /api/garnitures/legumes`, `DELETE /api/garnitures/:categorie/:id`, `GET /api/formats`, `GET/POST /api/commandes` et `DELETE /api/commandes/:id`.
+
+### Tests Postman
+
+Importe `postman/Pizzeria API.postman_collection.json` dans Postman, puis lance la collection dans l’ordre avec le serveur et PostgreSQL en marche. Les assertions vérifient le chargement des garnitures, l’ajout et la suppression de viandes et de légumes temporaires, les formats/prix ainsi que la création et la relecture d’une commande. Le rapport de la dernière exécution est conservé dans `postman/results.json`. Pour relancer les mêmes tests depuis `server`, utilise `npm run test:api`.

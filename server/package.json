@@ -6,7 +6,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:init": "node scripts/init-db.js",
-    "create-admin": "node scripts/create-admin.js"
+    "create-admin": "node scripts/create-admin.js",
+    "test:api": "newman run \"../postman/Pizzeria API.postman_collection.json\" --reporters cli,json --reporter-json-export \"../postman/results.json\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -14,5 +15,8 @@
     "express": "^4.21.2",
     "express-session": "^1.19.0",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
   }
 }

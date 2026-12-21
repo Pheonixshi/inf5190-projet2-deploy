@@ -58,7 +58,7 @@ export default function OrdersList({ orders, onDeleteOrder, error }) {
                                 className="order-description"
                                 style={styles.description}
                             >
-                                {order.date} - « {order.size} » Pizza
+                                {new Date(order.date).toLocaleString('fr-CA', { timeZone: 'America/Toronto' })} - « {order.size} » Pizza
                                 {` « ${[order.meat, ...order.vegetables].join(" - ")} »`}
                             </span>
 

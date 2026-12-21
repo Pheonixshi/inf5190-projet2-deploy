@@ -1,0 +1,88 @@
+{
+  "info": {
+    "_postman_id": "90c0b20e-aab7-4aac-9be4-15f255dedc26",
+    "name": "Pizzeria API",
+    "description": "Tests CRUD des garnitures et création de commandes. Lancez dans l'ordre avec le serveur et PostgreSQL démarrés.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "testTopping", "value": "Postman-Test" },
+    { "key": "garnitureId", "value": "" },
+    { "key": "testVegetable", "value": "Postman-Legume-Test" },
+    { "key": "legumeId", "value": "" },
+    { "key": "commandeId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Garnitures viande",
+      "item": [
+        {
+          "name": "GET — lister les viandes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/garnitures/viande" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 200', () => pm.response.to.have.status(200));", "pm.test('La réponse est une liste', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Pepperoni est présent', () => pm.expect(pm.response.json().map(x => x.nom)).to.include('Pepperoni'));"] } }]
+        },
+        {
+          "name": "POST — ajouter une viande temporaire",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nom\": \"{{testTopping}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/garnitures/viande" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 201', () => pm.response.to.have.status(201));", "const item = pm.response.json();", "pm.expect(item.nom).to.eql(pm.variables.get('testTopping'));", "pm.variables.set('garnitureId', item.id);"] } }]
+        },
+        {
+          "name": "DELETE — supprimer la viande temporaire",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/garnitures/viande/{{garnitureId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Garnitures légumes",
+      "item": [
+        {
+          "name": "GET — lister les légumes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/garnitures/legumes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 200', () => pm.response.to.have.status(200));", "pm.test('La réponse est une liste', () => pm.expect(pm.response.json()).to.be.an('array'));", "pm.test('Oignon est présent', () => pm.expect(pm.response.json().map(x => x.nom)).to.include('Oignon'));"] } }]
+        },
+        {
+          "name": "POST — ajouter un légume temporaire",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nom\": \"{{testVegetable}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/garnitures/legumes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 201', () => pm.response.to.have.status(201));", "const item = pm.response.json();", "pm.expect(item.nom).to.eql(pm.variables.get('testVegetable'));", "pm.variables.set('legumeId', item.id);"] } }]
+        },
+        {
+          "name": "DELETE — supprimer le légume temporaire",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/garnitures/legumes/{{legumeId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Formats et prix",
+      "item": [
+        {
+          "name": "GET — formats et tarifs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/formats" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 200', () => pm.response.to.have.status(200));", "const formats = pm.response.json();", "pm.test('Trois formats sont retournés', () => pm.expect(formats.filter(x => x.format)).to.have.length(3));", "pm.test('Le prix moyen vaut 12 $', () => pm.expect(formats.find(x => x.id === 'moyenne').prix).to.eql(12));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Commandes",
+      "item": [
+        {
+          "name": "GET — lister les commandes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/commandes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 200', () => pm.response.to.have.status(200));", "pm.test('La réponse est une liste', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+        },
+        {
+          "name": "POST — créer une commande de test",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"format\": \"Moyenne\",\n  \"viande\": \"Pepperoni\",\n  \"legumes\": [\"Olives\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/commandes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 201', () => pm.response.to.have.status(201));", "const commande = pm.response.json();", "pm.test('Le format créé est Moyen', () => pm.expect(commande.format).to.eql('Moyenne'));", "pm.test('La viande est persistée', () => pm.expect(commande.viande).to.eql('Pepperoni'));", "pm.variables.set('commandeId', commande.id);"] } }]
+        },
+        {
+          "name": "GET — retrouver la commande créée",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/commandes" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 200', () => pm.response.to.have.status(200));", "pm.test('La commande créée est dans la liste', () => pm.expect(pm.response.json().some(x => x.id === pm.variables.get('commandeId'))).to.eql(true));"] } }]
+        }
+      ]
+    }
+  ]
+}
