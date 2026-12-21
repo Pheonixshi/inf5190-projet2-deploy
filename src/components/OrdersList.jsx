@@ -38,12 +38,15 @@ description: {
         cursor: "pointer",
         fontSize: "1em",
     },
+    erreur: { color: "#900", margin: "0 0 10px" },
 };
 
-export default function OrdersList({ orders, onDeleteOrder }) {
+export default function OrdersList({ orders, onDeleteOrder, error }) {
     return (
         <section className="orders-section" style={styles.section}>
             <h2 style={styles.titre}>Commandes</h2>
+
+            {error && <p role="alert" style={styles.erreur}>{error}</p>}
 
             {orders.length === 0 ? (
                 <p>Aucune commande pour le moment.</p>
@@ -59,13 +62,15 @@ export default function OrdersList({ orders, onDeleteOrder }) {
                                 {` « ${[order.meat, ...order.vegetables].join(" - ")} »`}
                             </span>
 
-                            <button
-                                type="button"
-                                style={styles.bouton}
-                                onClick={() => onDeleteOrder(order.id)}
-                            >
-                                Supprimer
-                            </button>
+                            {onDeleteOrder && (
+                                <button
+                                    type="button"
+                                    style={styles.bouton}
+                                    onClick={() => onDeleteOrder(order.id)}
+                                >
+                                    Supprimer
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>
