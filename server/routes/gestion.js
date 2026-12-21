@@ -9,7 +9,7 @@ router.use(requireAuthPage)
 
 async function listLegumes() {
   const { rows } = await query(
-    "SELECT id, nom FROM garnitures WHERE type = 'legume' ORDER BY nom",
+    "SELECT id, nom FROM garnitures WHERE categorie = 'legumes' ORDER BY nom",
   )
   return rows
 }
@@ -42,8 +42,8 @@ router.post('/', async (req, res, next) => {
     }
 
     const { rowCount } = await query(
-      `INSERT INTO garnitures (nom, type) VALUES ($1, 'legume')
-       ON CONFLICT (nom, type) DO NOTHING`,
+      `INSERT INTO garnitures (nom, categorie) VALUES ($1, 'legumes')
+       ON CONFLICT (categorie, nom) DO NOTHING`,
       [nom],
     )
 

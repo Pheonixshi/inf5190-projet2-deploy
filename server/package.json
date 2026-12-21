@@ -5,8 +5,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "create-admin": "node scripts/create-admin.js",
-    "db:schema": "node scripts/run-sql.js sql/schema.sql"
+    "db:init": "node scripts/init-db.js",
+    "create-admin": "node scripts/create-admin.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
