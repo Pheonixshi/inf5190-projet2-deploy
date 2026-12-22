@@ -255,7 +255,10 @@ Les appels ont été exécutés manuellement dans Postman sur le serveur local (
 
 ## Membres de l'Équipe
 
-* **Tengxin Shi** : Architecture globale, `Header.jsx`, Layout CSS & Intégration Git
-* **Zakaria Khelfa** : Composant `PriceList.jsx`
-* **Calin Ciurca** : Composant `PizzaForm.jsx`
-* **Zachary Miron** : Composant `OrdersList.jsx`
+* **Tengxin Shi** : Coordination générale, point d'entrée SPA (/), déploiement, intégration et dépôt Git
+
+* **Zakaria Khelfa** : Authentification (/api/login), autorisation (/api/gestion), gestion de session et synchronisation des commandes
+
+* **Calin Ciurca** : API REST (garnitures viande/légumes, formats/prix, commandes) et chargement dynamique frontend
+
+* **Zachary Miron** : Base de données PostgreSQL (schéma, données initiales, script bcrypt de création d'administrateur)
