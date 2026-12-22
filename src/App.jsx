@@ -23,9 +23,19 @@ export default function App() {
   useEffect(() => { loadOrders() }, [loadOrders])
 
   const handleAddOrder = async (newOrder) => {
+    const cleanFormat = typeof newOrder?.size === 'string' ? newOrder.size.trim() : ''
+    const cleanMeat = typeof newOrder?.meat === 'string' ? newOrder.meat.trim() : ''
+    const cleanVegetables = Array.isArray(newOrder?.vegetables)
+      ? [...new Set(newOrder.vegetables.map((item) => String(item).trim()).filter(Boolean))]
+      : []
+
     const order = await api('/commandes', {
       method: 'POST',
-      body: JSON.stringify({ format: newOrder.size, viande: newOrder.meat, legumes: newOrder.vegetables }),
+      body: JSON.stringify({
+        format: cleanFormat,
+        viande: cleanMeat,
+        legumes: cleanVegetables,
+      }),
     })
     setOrders((current) => [order, ...current])
     setOrdersError('')
