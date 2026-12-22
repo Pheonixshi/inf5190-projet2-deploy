@@ -16,7 +16,7 @@ Bienvenue dans le dépôt de l'**Application de Gestion de Pizzeria** (**Projet 
   - [Exécution en Local](#exécution-en-local)
     - [Mode unifié (recommandé pour tester / + `/api` + sessions)](#mode-unifié-recommandé-pour-tester---api--sessions)
     - [Mode développement avec proxy Vite](#mode-développement-avec-proxy-vite)
-  - [Tests Postman et Newman](#tests-postman-et-newman)
+  - [Tests Postman](#tests-postman)
   - [Déploiement et Sécurité](#déploiement-et-sécurité)
   - [Membres de l'Équipe](#membres-de-léquipe)
 
@@ -143,7 +143,7 @@ Note sur PostgreSQL local : `server/start-local-db.ps1` cible PostgreSQL 17 ; en
 
 ---
 
-## Tests Postman et Newman
+## Tests Postman
 Importez `postman/Pizzeria API.postman_collection.json` dans Postman ou exécutez-le via Newman avec PostgreSQL, le serveur et un compte administrateur actif. La collection vérifie :  
 
 * le rejet `401` en écriture sans session sur `/api/garnitures/viande` ;
