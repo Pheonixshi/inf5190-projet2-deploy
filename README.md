@@ -204,6 +204,8 @@ Depuis la racine du dépôt en local (PowerShell), en utilisant l'External Datab
 2. Ouvrir `https://inf5190-projet2-deploy.onrender.com/` et vérifier le chargement dynamique, la création/suppression d'une commande et la persistance après rechargement.  
 3. Ouvrir `https://inf5190-projet2-deploy.onrender.com/api/login`, se connecter avec le compte administrateur créé en production et vérifier l'accès à /api/gestion ainsi que le rejet 401 sans session en écriture.
 
+Note: Les identifiants de test de l'administrateur sont fournis séparément via Moodle (ne pas les inscrire dans le dépôt).
+
 ---
 
 ## API REST et démonstration locale
