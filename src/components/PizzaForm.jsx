@@ -31,11 +31,17 @@ export default function PizzaForm({ onAddOrder }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!meat || !size || submitting) return
+    const cleanMeat = meat.trim()
+    const cleanSize = size.trim()
+    if (!cleanMeat || !cleanSize || submitting) return
     setSubmitting(true)
     setError('')
     try {
-      await onAddOrder({ size, meat, vegetables: [...vegetables] })
+      await onAddOrder({
+        size: cleanSize,
+        meat: cleanMeat,
+        vegetables: [...new Set(vegetables.map((item) => item.trim()).filter(Boolean))],
+      })
       setMeat('')
       setVegetables([])
       setSize('')
