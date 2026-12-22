@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/commandes"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Réponse 200', () => pm.response.to.have.status(200));
+      pm.test('La commande créée est dans la liste', () => pm.expect(pm.response.json().some(x => x.id === pm.variables.get('commandeId'))).to.eql(true));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/api/logout"
+method: POST
+scripts:
+  - type: afterResponse
+    code: pm.test('Déconnexion acceptée (200 ou redirection 302)', () => pm.expect([200, 302]).to.include(pm.response.code));
+    language: text/javascript
+order: 1000

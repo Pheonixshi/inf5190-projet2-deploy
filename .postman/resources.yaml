@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 69639616-d017-46b2-8f05-457265c86980
+
+cloudResources:
+  collections:
+    ../postman/collections/Pizzeria API: bc454ab2-c11c-484c-b4c4-75302f3f96e1
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

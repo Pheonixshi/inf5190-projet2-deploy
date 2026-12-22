@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/commandes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "format": "Moyenne",
+      "viande": "Pepperoni",
+      "legumes": ["Olives"]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Réponse 201', () => pm.response.to.have.status(201));
+      const commande = pm.response.json();
+      pm.test('Le format créé est Moyenne', () => pm.expect(commande.format).to.eql('Moyenne'));
+      pm.test('La viande est persistée', () => pm.expect(commande.viande).to.eql('Pepperoni'));
+      pm.variables.set('commandeId', commande.id);
+    language: text/javascript
+order: 2000
