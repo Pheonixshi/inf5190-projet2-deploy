@@ -8,7 +8,7 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
     { "key": "adminUsername", "value": "admin" },
-    { "key": "adminPassword", "value": "ChangeMe123!" },
+    { "key": "adminPassword", "value": "" },
     { "key": "testTopping", "value": "Postman-Test" },
     { "key": "garnitureId", "value": "" },
     { "key": "testVegetable", "value": "Postman-Legume-Test" },

@@ -19,6 +19,8 @@ Bienvenue dans le dépôt de l'**Application de Gestion de Pizzeria** (**Projet 
   - [Tests Postman](#tests-postman)
   - [Déploiement et Sécurité](#déploiement-et-sécurité)
   - [Membres de l'Équipe](#membres-de-léquipe)
+  - [API REST et démonstration locale](#api-rest-et-démonstration-locale)
+    - [Tests Postman](#tests-postman-1)
 
 ---
 
@@ -113,7 +115,7 @@ Le script de référence est `server/sql/init.sql` (il crée `garnitures`, `form
     cd server
     npm install
     npm run db:init
-    npm run create-admin -- admin ChangeMe123!
+    npm run create-admin -- admin <mot_de_passe_test>
    ```
 
 Relancer `create-admin` pour un compte existant met à jour son mot de passe (haché avec `bcrypt`).

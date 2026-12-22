@@ -3,7 +3,7 @@ description: Tests d'authentification par session, CRUD des garnitures et comman
 variables:
   baseUrl: http://localhost:3000
   adminUsername: admin
-  adminPassword: ChangeMe123!
+  adminPassword: 
   testTopping: Postman-Test
   garnitureId: ""
   testVegetable: Postman-Legume-Test
