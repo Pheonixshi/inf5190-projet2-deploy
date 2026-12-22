@@ -13,6 +13,7 @@ dist-ssr
 *.local
 server/.postgres-data/
 server/.postgres.log
+postman/results.json
 
 # Editor directories and files
 .vscode/*
