@@ -18,9 +18,12 @@ Bienvenue dans le dépôt de l'**Application de Gestion de Pizzeria** (**Projet 
     - [Mode développement avec proxy Vite](#mode-développement-avec-proxy-vite)
   - [Tests Postman](#tests-postman)
   - [Déploiement et Sécurité](#déploiement-et-sécurité)
-  - [Membres de l'Équipe](#membres-de-léquipe)
+    - [Déploiement en production (Render)](#déploiement-en-production-render)
+    - [Initialisation de la base distante et création de l'administrateur](#initialisation-de-la-base-distante-et-création-de-ladministrateur)
+    - [Vérification en ligne](#vérification-en-ligne)
   - [API REST et démonstration locale](#api-rest-et-démonstration-locale)
     - [Tests Postman](#tests-postman-1)
+  - [Membres de l'Équipe](#membres-de-léquipe)
 
 ---
 
@@ -170,14 +173,38 @@ Depuis server/ :
 * En production (`NODE_ENV=production`), `SESSION_SECRET` est obligatoire, trust proxy est activé et le cookie de session utilise `secure: true`.
 * Vérifier avant chaque push que `server/.env` n'est pas suivi par Git et qu'aucun mot de passe réel n'est inscrit dans la collection Postman.
 
+### Déploiement en production (Render)
+* Dépôt source & miroir : le dépôt de référence reste sur GitLab UQAM (`gitlab.info.uqam.ca:shi.tengxin/inf5190-projet1.git`). Comme Render ne peut pas autoriser directement le GitLab auto-hébergé de l'UQAM, la branche main est mise en miroir sur un dépôt privé GitHub (`https://github.com/Pheonixshi/inf5190-projet2-deploy`) pour le déploiement.
+* Architecture déployée : déploiement unifié sur un seul Web Service Render (`https://inf5190-projet2-deploy.onrender.com`) afin de garder le frontend (`dist/`), l'API (`/api/*`) et les cookies de session `express-session` sur la même origine HTTPS.
+* Paramètres du Web Service :
+  - Root Directory : vide (racine du dépôt)
+  - Runtime : Node
+  - Build Command :  
+    `npm install --include=dev && npm run build && npm --prefix server install`
+  - Start Command : `node server/server.js`
+* Variables d'environnement en production :  
+  - `NODE_ENV=production`
+  - `DATABASE_URL=<Internal Database URL de Render PostgreSQL>`
+  - `DATABASE_SSL=no-verify`
+  - `SESSION_SECRET=<chaîne aléatoire >= 32 caractères>`
+* Base de données managée : instance PostgreSQL Render dans la même région que le Web Service (ex. `pizzeria_db_sqtx`), avec `Storage Autoscaling` et `High Availability` désactivés pour l'usage académique.
+
+### Initialisation de la base distante et création de l'administrateur
+Depuis la racine du dépôt en local (PowerShell), en utilisant l'External Database URL (avec domaine `.render.com`, car l'hôte interne `dpg-...-a` n'est pas résolu hors du réseau Render) :  
+   ```env
+    $env:DATABASE_URL="<External_Database_URL_Render>"
+    $env:DATABASE_SSL="no-verify"
+    node -e "const fs=require('fs');const {Client}=require('./server/node_modules/pg');(async()=>{const c=new Client({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false}});await c.connect();await c.query(fs.readFileSync('server/sql/init.sql','utf8'));console.log('INIT_OK');await c.end();})().catch(e=>{console.error(e);process.exit(1);});"
+    node server/scripts/create-admin.js admin "<mot_de_passe_admin_prod>"
+    Remove-Item Env:DATABASE_URL,Env:DATABASE_SSL
+   ```
+
+### Vérification en ligne
+1. Vérifier `https://inf5190-projet2-deploy.onrender.com/api/health` (HTTP `200`).  
+2. Ouvrir `https://inf5190-projet2-deploy.onrender.com/` et vérifier le chargement dynamique, la création/suppression d'une commande et la persistance après rechargement.  
+3. Ouvrir `https://inf5190-projet2-deploy.onrender.com/api/login`, se connecter avec le compte administrateur créé en production et vérifier l'accès à /api/gestion ainsi que le rejet 401 sans session en écriture.
+
 ---
-
-## Membres de l'Équipe
-
-* **Tengxin Shi** : Architecture globale, `Header.jsx`, Layout CSS & Intégration Git
-* **Zakaria Khelfa** : Composant `PriceList.jsx`
-* **Calin Ciurca** : Composant `PizzaForm.jsx`
-* **Zachary Miron** : Composant `OrdersList.jsx`
 
 ## API REST et démonstration locale
 
@@ -221,3 +248,12 @@ Les appels ont été exécutés manuellement dans Postman sur le serveur local (
 | Consultation des formats et prix | `GET /api/formats` | 200 | [Voir](postman/captures/13-formats.png) |
 | Ajout d’une commande | `POST /api/commandes` | 201 | [Voir](postman/captures/14-ajout-commande.png) |
 | Consultation des commandes | `GET /api/commandes` | 200 | [Voir](postman/captures/15-liste-commandes.png) |
+
+---
+
+## Membres de l'Équipe
+
+* **Tengxin Shi** : Architecture globale, `Header.jsx`, Layout CSS & Intégration Git
+* **Zakaria Khelfa** : Composant `PriceList.jsx`
+* **Calin Ciurca** : Composant `PizzaForm.jsx`
+* **Zachary Miron** : Composant `OrdersList.jsx`
