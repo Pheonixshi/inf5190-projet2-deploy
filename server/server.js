@@ -101,27 +101,69 @@ app.get('/api/commandes', async (req, res, next) => {
   } catch (error) { next(error) }
 })
 app.post('/api/commandes', async (req, res, next) => {
-  const { format, size, viande, meat, legumes, vegetables } = req.body
-  const selectedFormat = format || size
-  const selectedMeat = viande || meat
-  const selectedVegetables = legumes || vegetables || []
-  if (!['Petite', 'Moyenne', 'Grande'].includes(selectedFormat) || !selectedMeat || !Array.isArray(selectedVegetables)) {
-    return res.status(400).json({ erreur: 'Format, viande et tableau de légumes valides requis.' })
+  const rawFormat = req.body?.format ?? req.body?.size
+  const rawMeat = req.body?.viande ?? req.body?.meat
+  const rawVegetables = req.body?.legumes ?? req.body?.vegetables ?? []
+
+  const selectedFormat = typeof rawFormat === 'string' ? rawFormat.trim() : ''
+  const selectedMeat = typeof rawMeat === 'string' ? rawMeat.trim() : ''
+
+  if (
+    !selectedFormat ||
+    !selectedMeat ||
+    !Array.isArray(rawVegetables) ||
+    !rawVegetables.every((item) => typeof item === 'string')
+  ) {
+    return res.status(400).json({
+      erreur: 'Format, viande et tableau de légumes valides requis.',
+    })
   }
+
+  const selectedVegetables = [
+    ...new Set(rawVegetables.map((item) => item.trim()).filter(Boolean)),
+  ]
+
   try {
+    const { rows: formatRows } = await pool.query(
+      'SELECT 1 FROM formats WHERE format = $1 LIMIT 1',
+      [selectedFormat],
+    )
+    if (formatRows.length === 0) {
+      return res.status(400).json({ erreur: 'Format de pizza invalide.' })
+    }
+
     const { rows: toppings } = await pool.query(
-      "SELECT categorie, nom FROM garnitures WHERE (categorie = 'viande' AND nom = $1) OR (categorie = 'legumes' AND nom = ANY($2::text[]))",
+      `SELECT categorie, nom FROM garnitures
+       WHERE (categorie = 'viande' AND nom = $1)
+          OR (categorie = 'legumes' AND nom = ANY($2::text[]))`,
       [selectedMeat, selectedVegetables],
     )
-    const validMeat = toppings.some((item) => item.categorie === 'viande' && item.nom === selectedMeat)
-    const validVegetables = selectedVegetables.every((nom) => toppings.some((item) => item.categorie === 'legumes' && item.nom === nom))
-    if (!validMeat || !validVegetables) return res.status(400).json({ erreur: 'Une garniture sélectionnée est inconnue.' })
+
+    const validMeat = toppings.some(
+      (item) => item.categorie === 'viande' && item.nom === selectedMeat,
+    )
+    const availableVegSet = new Set(
+      toppings.filter((item) => item.categorie === 'legumes').map((item) => item.nom),
+    )
+    const validVegetables = selectedVegetables.every((nom) => availableVegSet.has(nom))
+
+    if (!validMeat || !validVegetables) {
+      return res.status(400).json({ erreur: 'Une garniture sélectionnée est inconnue.' })
+    }
+
     const { rows } = await pool.query(
-      'INSERT INTO commandes (id, format, viande, legumes) VALUES ($1, $2, $3, $4) RETURNING id, date, format, viande, legumes',
+      `INSERT INTO commandes (id, format, viande, legumes)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, date, format, viande, legumes`,
       [randomUUID(), selectedFormat, selectedMeat, selectedVegetables],
     )
     const order = rows[0]
-    res.status(201).json({ ...order, size: order.format, meat: order.viande, vegetables: order.legumes })
+    res.status(201).json({
+      ...order,
+      size: order.format,
+      meat: order.viande,
+      vegetables: order.legumes,
+    })
   } catch (error) { next(error) }
 })
 app.delete('/api/commandes/:id', async (req, res, next) => {
