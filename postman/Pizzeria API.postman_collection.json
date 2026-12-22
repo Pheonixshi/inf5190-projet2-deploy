@@ -2,11 +2,13 @@
   "info": {
     "_postman_id": "90c0b20e-aab7-4aac-9be4-15f255dedc26",
     "name": "Pizzeria API",
-    "description": "Tests CRUD des garnitures et création de commandes. Lancez dans l'ordre avec le serveur et PostgreSQL démarrés.",
+    "description": "Tests d'authentification par session, CRUD des garnitures et commandes. Lancez dans l'ordre avec le serveur et PostgreSQL démarrés.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "adminUsername", "value": "admin" },
+    { "key": "adminPassword", "value": "ChangeMe123!" },
     { "key": "testTopping", "value": "Postman-Test" },
     { "key": "garnitureId", "value": "" },
     { "key": "testVegetable", "value": "Postman-Legume-Test" },
@@ -14,6 +16,63 @@
     { "key": "commandeId", "value": "" }
   ],
   "item": [
+    {
+      "name": "Authentification",
+      "item": [
+        {
+          "name": "POST — rejeter l'écriture sans session (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Non-Autorise\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/garnitures/viande"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Réponse 401 sans authentification', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — connexion administrateur (session cookie)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/x-www-form-urlencoded" }],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{adminUsername}}", "type": "text" },
+                { "key": "password", "value": "{{adminPassword}}", "type": "text" }
+              ]
+            },
+            "url": "{{baseUrl}}/api/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Connexion acceptée (200 ou redirection 302)', () => pm.expect([200, 302]).to.include(pm.response.code));",
+                  "const html = pm.response.text();",
+                  "pm.test('Redirigé vers /api/gestion', () => pm.expect(html).to.include('Gestion'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Garnitures viande",
       "item": [
@@ -75,12 +134,37 @@
         {
           "name": "POST — créer une commande de test",
           "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"format\": \"Moyenne\",\n  \"viande\": \"Pepperoni\",\n  \"legumes\": [\"Olives\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/commandes" },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 201', () => pm.response.to.have.status(201));", "const commande = pm.response.json();", "pm.test('Le format créé est Moyen', () => pm.expect(commande.format).to.eql('Moyenne'));", "pm.test('La viande est persistée', () => pm.expect(commande.viande).to.eql('Pepperoni'));", "pm.variables.set('commandeId', commande.id);"] } }]
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 201', () => pm.response.to.have.status(201));", "const commande = pm.response.json();", "pm.test('Le format créé est Moyenne', () => pm.expect(commande.format).to.eql('Moyenne'));", "pm.test('La viande est persistée', () => pm.expect(commande.viande).to.eql('Pepperoni'));", "pm.variables.set('commandeId', commande.id);"] } }]
         },
         {
           "name": "GET — retrouver la commande créée",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/commandes" },
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 200', () => pm.response.to.have.status(200));", "pm.test('La commande créée est dans la liste', () => pm.expect(pm.response.json().some(x => x.id === pm.variables.get('commandeId'))).to.eql(true));"] } }]
+        },
+        {
+          "name": "DELETE — supprimer la commande de test",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/commandes/{{commandeId}}" },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Réponse 204', () => pm.response.to.have.status(204));"] } }]
+        }
+      ]
+    },
+    {
+      "name": "Déconnexion",
+      "item": [
+        {
+          "name": "POST — déconnexion administrateur",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/logout" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Déconnexion acceptée (200 ou redirection 302)', () => pm.expect([200, 302]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
