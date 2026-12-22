@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/garnitures/legumes"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Réponse 200', () => pm.response.to.have.status(200));
+      pm.test('La réponse est une liste', () => pm.expect(pm.response.json()).to.be.an('array'));
+      pm.test('Oignon est présent', () => pm.expect(pm.response.json().map(x => x.nom)).to.include('Oignon'));
+    language: text/javascript
+order: 1000

@@ -1,0 +1,11 @@
+$kind: collection
+description: Tests d'authentification par session, CRUD des garnitures et commandes. Lancez dans l'ordre avec le serveur et PostgreSQL démarrés.
+variables:
+  baseUrl: http://localhost:3000
+  adminUsername: admin
+  adminPassword: ChangeMe123!
+  testTopping: Postman-Test
+  garnitureId: ""
+  testVegetable: Postman-Legume-Test
+  legumeId: ""
+  commandeId: ""

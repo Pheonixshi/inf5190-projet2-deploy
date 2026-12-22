@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/garnitures/legumes"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nom": "{{testVegetable}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Réponse 201', () => pm.response.to.have.status(201));
+      const item = pm.response.json();
+      pm.expect(item.nom).to.eql(pm.variables.get('testVegetable'));
+      pm.variables.set('legumeId', item.id);
+    language: text/javascript
+order: 2000

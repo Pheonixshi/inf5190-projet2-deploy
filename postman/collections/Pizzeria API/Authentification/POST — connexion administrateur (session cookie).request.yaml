@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/login"
+method: POST
+headers:
+  Content-Type: application/x-www-form-urlencoded
+body:
+  type: urlencoded
+  content:
+    username: "{{adminUsername}}"
+    password: "{{adminPassword}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Connexion acceptée (200 ou redirection 302)', () => pm.expect([200, 302]).to.include(pm.response.code));
+      const html = pm.response.text();
+      pm.test('Redirigé vers /api/gestion', () => pm.expect(html).to.include('Gestion'));
+    language: text/javascript
+order: 2000

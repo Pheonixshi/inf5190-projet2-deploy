@@ -138,4 +138,22 @@ Ouvre `http://localhost:5173`. Le menu, les choix de garnitures et les formats s
 
 ### Tests Postman
 
-Importe `postman/Pizzeria API.postman_collection.json` dans Postman, puis lance la collection dans l’ordre avec le serveur et PostgreSQL en marche. Les assertions vérifient le chargement des garnitures, l’ajout et la suppression de viandes et de légumes temporaires, les formats/prix ainsi que la création et la relecture d’une commande. Le rapport de la dernière exécution est conservé dans `postman/results.json`. Pour relancer les mêmes tests depuis `server`, utilise `npm run test:api`.
+Les appels ont été exécutés manuellement dans Postman sur le serveur local (`http://localhost:3000`), avec PostgreSQL en marche. Les requêtes proviennent de la collection `postman/Pizzeria API.postman_collection.json`, complétée par quelques appels manuels. Les captures d’écran se trouvent dans `postman/captures/`.
+
+| Test | Requête | Résultat attendu | Capture |
+|---|---|---|---|
+| Gestion sans connexion | `GET /api/gestion` | 302 vers `/api/login` | [Voir](postman/captures/01-gestion-sans-session.png) |
+| Ajout de garniture sans connexion | `POST /api/garnitures/viande` | 401 | [Voir](postman/captures/02-ajout-sans-session.png) |
+| Suppression de garniture sans connexion | `DELETE /api/garnitures/viande/:id` | 401 | [Voir](postman/captures/03-suppression-sans-session.png) |
+| Connexion avec un mot de passe incorrect | `POST /api/login` | 401 et message d’erreur | [Voir](postman/captures/04-connexion-incorrecte.png) |
+| Connexion valide | `POST /api/login` | 302 vers `/api/gestion` | [Voir](postman/captures/05-connexion-valide.png) |
+| Gestion après la connexion | `GET /api/gestion` | 200 | [Voir](postman/captures/06-gestion-autorisee.png) |
+| Consultation des viandes | `GET /api/garnitures/viande` | 200 | [Voir](postman/captures/07-liste-viandes.png) |
+| Ajout d’une viande | `POST /api/garnitures/viande` | 201 | [Voir](postman/captures/08-ajout-viande.png) |
+| Suppression d’une viande | `DELETE /api/garnitures/viande/:id` | 204 | [Voir](postman/captures/09-suppression-viande.png) |
+| Consultation des légumes | `GET /api/garnitures/legumes` | 200 | [Voir](postman/captures/10-liste-legumes.png) |
+| Ajout d’un légume | `POST /api/garnitures/legumes` | 201 | [Voir](postman/captures/11-ajout-legume.png) |
+| Suppression d’un légume | `DELETE /api/garnitures/legumes/:id` | 204 | [Voir](postman/captures/12-suppression-legume.png) |
+| Consultation des formats et prix | `GET /api/formats` | 200 | [Voir](postman/captures/13-formats.png) |
+| Ajout d’une commande | `POST /api/commandes` | 201 | [Voir](postman/captures/14-ajout-commande.png) |
+| Consultation des commandes | `GET /api/commandes` | 200 | [Voir](postman/captures/15-liste-commandes.png) |
